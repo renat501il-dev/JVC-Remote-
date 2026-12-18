@@ -23,9 +23,14 @@ class MainActivity : Activity() {
         private const val BIT_M = 526; private const val ONE_S = 1574; private const val ZERO_S = 526
         private const val STOP_B = 526; private const val GAP = 25000
         private const val ADDR_A = 0x0F; private const val ADDR_C = 0x17
-        private const val C_BODY = "#0A0A0C"; private const val C_KEY = "#2A2C30"
-        private const val C_DARK = "#222428"; private const val C_STR = "#3D4046"
-        private const val C_TXT = "#D4D6DA"; private const val C_LBL = "#7A7E85"
+
+        private const val C_BODY = "#0A0A0C"
+        private const val C_KEY = "#2A2C30"
+        private const val C_DARK = "#222428"
+        private const val C_STR = "#3D4046"
+        private const val C_TXT = "#D4D6DA"
+        private const val C_TUNER = "#69B87A" // Спокойный зелёный для радио
+        private const val C_CD = "#64B5F6"    // Спокойный голубой для CD
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,53 +42,104 @@ class MainActivity : Activity() {
     }
 
     private fun buildUi() {
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.parseColor(C_BODY)); isFillViewport = true }
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(28, 36, 28, 36) }
-        root.addView(TextView(this).apply {
-            text = "JVC"; textSize = 20f; letterSpacing = 0.25f; setTextColor(Color.parseColor("#E0C068"))
-            typeface = Typeface.DEFAULT_BOLD; gravity = Gravity.CENTER; setPadding(0, 4, 0, 24)
-        })
-        root.addView(row(btn("POWER", ADDR_A, 0x17, txt = "#C63A32"), btn("MUTE", ADDR_A, 0x1C), btn("DISPLAY", ADDR_A, 0x28)))
-        root.addView(lbl("INPUT SELECTOR"))
-        root.addView(row(btn("PHONO", ADDR_A, 0x32), btn("CD", ADDR_A, 0x36), btn("TUNER", ADDR_A, 0x35)))
-        root.addView(row(btn("TAPE", ADDR_A, 0x34), btn("AUX", ADDR_A, 0x37)))
-        root.addView(row(btn("PHONO 2", ADDR_A, 0x30, bg = C_DARK), btn("PHONO 3", ADDR_A, 0x31, bg = C_DARK)))
-        root.addView(lbl("VOLUME / SOUND"))
-        root.addView(row(btn("VOL −", ADDR_A, 0x1F, true, h = 160), btn("VOL +", ADDR_A, 0x1E, true, h = 160)))
-        root.addView(row(btn("SEA / EQ", ADDR_A, 0x48), btn("BASS BOOST", ADDR_A, 0x4A)))
-        root.addView(lbl("TUNER / RADIO"))
-        root.addView(row(btn("PRESET −", ADDR_A, 0x11), btn("FM / AM", ADDR_A, 0x3B, bg = C_DARK), btn("PRESET +", ADDR_A, 0x10)))
-        root.addView(row(btn("TUNING −", ADDR_A, 0x13, true), btn("TUNING +", ADDR_A, 0x12, true)))
-        root.addView(lbl("NUMERIC KEYPAD"))
-        root.addView(row(btn("1", ADDR_A, 0x21, h = 125), btn("2", ADDR_A, 0x22, h = 125), btn("3", ADDR_A, 0x23, h = 125)))
-        root.addView(row(btn("4", ADDR_A, 0x24, h = 125), btn("5", ADDR_A, 0x25, h = 125), btn("6", ADDR_A, 0x26, h = 125)))
-        root.addView(row(btn("7", ADDR_A, 0x27, h = 125), btn("8", ADDR_A, 0x28, h = 125), btn("9", ADDR_A, 0x29, h = 125)))
-        root.addView(row(btn("0", ADDR_A, 0x20, h = 125)))
-        root.addView(lbl("CD / TAPE CONTROL"))
-        root.addView(row(btn("◀◀", ADDR_A, 0x04), btn("▶", ADDR_A, 0x00), btn("▶▶", ADDR_A, 0x03)))
-        root.addView(row(btn("❚❚", ADDR_A, 0x01), btn("■", ADDR_A, 0x02), btn("⏏", ADDR_A, 0x09)))
-        root.addView(lbl("CD PLAYER (0x17)"))
-        root.addView(row(btn("◀◀", ADDR_C, 0x04, bg = C_DARK), btn("▶", ADDR_C, 0x00, bg = C_DARK), btn("■", ADDR_C, 0x02, bg = C_DARK), btn("▶▶", ADDR_C, 0x03, bg = C_DARK)))
-        scroll.addView(root)
-        setContentView(scroll)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor(C_BODY))
+            setPadding(18, 20, 18, 16)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        // СЕКЦИЯ 1: Питание и дисплей (gap = 22 — увеличенный межсекционный отступ)
+        root.addView(row(
+            btn("POWER", ADDR_A, 0x17, txt = "#C63A32", h = 92),
+            btn("MUTE", ADDR_A, 0x1C, h = 92),
+            btn("DISPLAY", ADDR_A, 0x28, h = 92),
+            gap = 22
+        ))
+
+        // СЕКЦИЯ 2: Селектор входов и тембр
+        root.addView(row(
+            btn("PHONO", ADDR_A, 0x32, sz = 11f, h = 90),
+            btn("CD", ADDR_A, 0x36, txt = C_CD, sz = 11f, h = 90),
+            btn("TUNER", ADDR_A, 0x35, txt = C_TUNER, sz = 11f, h = 90),
+            btn("TAPE", ADDR_A, 0x34, sz = 11f, h = 90),
+            btn("AUX", ADDR_A, 0x37, sz = 11f, h = 90),
+            gap = 6
+        ))
+        root.addView(row(
+            btn("PHONO 2", ADDR_A, 0x30, bg = C_DARK, sz = 11f, h = 86),
+            btn("PHONO 3", ADDR_A, 0x31, bg = C_DARK, sz = 11f, h = 86),
+            btn("SEA / EQ", ADDR_A, 0x48, sz = 11f, h = 86),
+            btn("BASS", ADDR_A, 0x4A, sz = 11f, h = 86),
+            gap = 22
+        ))
+
+        // СЕКЦИЯ 3: Громкость
+        root.addView(row(
+            btn("VOL −", ADDR_A, 0x1F, true, h = 110, sz = 14f),
+            btn("VOL +", ADDR_A, 0x1E, true, h = 110, sz = 14f),
+            gap = 22
+        ))
+
+        // СЕКЦИЯ 4: Тюнер / Радио (зелёная зона)
+        root.addView(row(
+            btn("PRESET −", ADDR_A, 0x11, txt = C_TUNER, sz = 11f, h = 88),
+            btn("FM / AM", ADDR_A, 0x3B, bg = C_DARK, txt = C_TUNER, sz = 11f, h = 88),
+            btn("PRESET +", ADDR_A, 0x10, txt = C_TUNER, sz = 11f, h = 88),
+            gap = 6
+        ))
+        root.addView(row(
+            btn("TUNING −", ADDR_A, 0x13, true, txt = C_TUNER, sz = 11f, h = 88),
+            btn("TUNING +", ADDR_A, 0x12, true, txt = C_TUNER, sz = 11f, h = 88),
+            gap = 22
+        ))
+
+        // СЕКЦИЯ 5: Цифровая клавиатура 1-9 и 0
+        root.addView(row(btn("1", ADDR_A, 0x21, h = 86), btn("2", ADDR_A, 0x22, h = 86), btn("3", ADDR_A, 0x23, h = 86), gap = 6))
+        root.addView(row(btn("4", ADDR_A, 0x24, h = 86), btn("5", ADDR_A, 0x25, h = 86), btn("6", ADDR_A, 0x26, h = 86), gap = 6))
+        root.addView(row(btn("7", ADDR_A, 0x27, h = 86), btn("8", ADDR_A, 0x28, h = 86), btn("9", ADDR_A, 0x29, h = 86), gap = 6))
+        root.addView(row(
+            btn("◀◀", ADDR_A, 0x04, txt = C_CD, h = 88),
+            btn("0", ADDR_A, 0x20, h = 88),
+            btn("▶▶", ADDR_A, 0x03, txt = C_CD, h = 88),
+            gap = 22
+        ))
+
+        // СЕКЦИЯ 6: Транспорт CD / Tape (голубая зона)
+        root.addView(row(
+            btn("▶", ADDR_A, 0x00, txt = C_CD, h = 92),
+            btn("❚❚", ADDR_A, 0x01, txt = C_CD, h = 92),
+            btn("■", ADDR_A, 0x02, txt = C_CD, h = 92),
+            btn("⏏", ADDR_A, 0x09, txt = C_CD, h = 92),
+            gap = 18
+        ))
+
+        // СЕКЦИЯ 7: Отдельный CD-плеер (0x17, голубая зона)
+        root.addView(row(
+            btn("CD ◀◀", ADDR_C, 0x04, bg = C_DARK, txt = C_CD, h = 84, sz = 11f),
+            btn("CD ▶", ADDR_C, 0x00, bg = C_DARK, txt = C_CD, h = 84, sz = 11f),
+            btn("CD ■", ADDR_C, 0x02, bg = C_DARK, txt = C_CD, h = 84, sz = 11f),
+            btn("CD ▶▶", ADDR_C, 0x03, bg = C_DARK, txt = C_CD, h = 84, sz = 11f),
+            gap = 0
+        ))
+
+        setContentView(root)
     }
 
-    private fun lbl(t: String): TextView = TextView(this).apply {
-        text = t; textSize = 10f; letterSpacing = 0.12f; setTextColor(Color.parseColor(C_LBL)); typeface = Typeface.DEFAULT_BOLD; setPadding(4, 22, 0, 8)
-    }
-
-    private fun row(vararg bs: Button): LinearLayout = LinearLayout(this).apply {
+    private fun row(vararg bs: Button, gap: Int = 6): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = 10 }
-        bs.forEachIndexed { i, b -> addView(b, LinearLayout.LayoutParams(0, (b.tag as? Int) ?: 135, 1f).apply { if (i < bs.size - 1) rightMargin = 10 }) }
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = gap }
+        bs.forEachIndexed { i, b ->
+            addView(b, LinearLayout.LayoutParams(0, (b.tag as? Int) ?: 90, 1f).apply { if (i < bs.size - 1) rightMargin = 6 })
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun btn(t: String, addr: Int, cmd: Int, rep: Boolean = false, bg: String = C_KEY, txt: String = C_TXT, h: Int = 135): Button {
-        val nBg = GradientDrawable().apply { setColor(Color.parseColor(bg)); cornerRadius = 14f; setStroke(2, Color.parseColor(C_STR)) }
-        val pBg = GradientDrawable().apply { setColor(Color.parseColor("#1B1C20")); cornerRadius = 14f; setStroke(2, Color.parseColor("#555860")) }
+    private fun btn(t: String, addr: Int, cmd: Int, rep: Boolean = false, bg: String = C_KEY, txt: String = C_TXT, h: Int = 90, sz: Float = 12.5f): Button {
+        val nBg = GradientDrawable().apply { setColor(Color.parseColor(bg)); cornerRadius = 12f; setStroke(2, Color.parseColor(C_STR)) }
+        val pBg = GradientDrawable().apply { setColor(Color.parseColor("#1B1C20")); cornerRadius = 12f; setStroke(2, Color.parseColor("#555860")) }
         return Button(this).apply {
-            tag = h; text = t; textSize = 13f; letterSpacing = 0.06f; setTextColor(Color.parseColor(txt)); typeface = Typeface.DEFAULT_BOLD; background = nBg; isAllCaps = false
+            tag = h; text = t; textSize = sz; setPadding(0, 0, 0, 0); setTextColor(Color.parseColor(txt)); typeface = Typeface.DEFAULT_BOLD; background = nBg; isAllCaps = false
             setOnTouchListener { v, e ->
                 when (e.action) {
                     MotionEvent.ACTION_DOWN -> { v.background = pBg; vib(); sendIr(addr, cmd, false); if (rep) startRep(addr, cmd); true }
