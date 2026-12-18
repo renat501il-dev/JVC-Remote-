@@ -25,7 +25,6 @@ class MainActivity : Activity() {
 
     private var irManager: ConsumerIrManager? = null
     private var vibrator: Vibrator? = null
-    private lateinit var statusText: TextView
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var repeatRunnable: Runnable? = null
 
@@ -65,6 +64,14 @@ class MainActivity : Activity() {
         private const val CMD_NEXT = 0x03
         private const val CMD_PREV = 0x04
         private const val CMD_EJECT = 0x09
+
+        private const val COLOR_BODY = "#0A0A0C"
+        private const val COLOR_KEY = "#2A2C30"
+        private const val COLOR_KEY_DARK = "#222428"
+        private const val COLOR_KEY_STROKE = "#3D4046"
+        private const val COLOR_TEXT = "#D4D6DA"
+        private const val COLOR_LABEL = "#7A7E85"
+        private const val COLOR_ACCENT = "#C63A32"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,75 +84,68 @@ class MainActivity : Activity() {
 
     private fun buildUi() {
         val scroll = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#121417"))
+            setBackgroundColor(Color.parseColor(COLOR_BODY))
             isFillViewport = true
         }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 44, 32, 44)
+            setPadding(28, 36, 28, 36)
         }
         root.addView(TextView(this).apply {
-            text = "JVC AUDIO REMOTE"
-            textSize = 22f
-            setTextColor(Color.WHITE)
+            text = "JVC"
+            textSize = 20f
+            letterSpacing = 0.25f
+            setTextColor(Color.parseColor("#E0C068"))
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
+            setPadding(0, 4, 0, 28)
         })
-        val hasIr = irManager?.hasIrEmitter() == true
-        statusText = TextView(this).apply {
-            text = if (hasIr) "ИК-порт готов (38 кГц)" else "ОШИБКА: ИК-порт не найден"
-            textSize = 13f
-            setTextColor(if (hasIr) Color.parseColor("#4CAF50") else Color.parseColor("#FF5252"))
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 28)
-        }
-        root.addView(statusText)
 
         root.addView(createRow(
-            createButton("POWER", "#D32F2F", ADDR_AUDIO, CMD_POWER),
-            createButton("MUTE", "#E65100", ADDR_AUDIO, CMD_MUTE),
-            createButton("DISPLAY", "#37474F", ADDR_AUDIO, CMD_DISPLAY)
+            createButton("POWER", ADDR_AUDIO, CMD_POWER, textColor = COLOR_ACCENT),
+            createButton("MUTE", ADDR_AUDIO, CMD_MUTE),
+            createButton("DISPLAY", ADDR_AUDIO, CMD_DISPLAY)
         ))
-        root.addView(createSectionLabel("ИСТОЧНИК (INPUT)"))
+        root.addView(createSectionLabel("INPUT SELECTOR"))
         root.addView(createRow(
-            createButton("PHONO", "#6A1B9A", ADDR_AUDIO, CMD_INPUT_PHONO),
-            createButton("CD", "#1E88E5", ADDR_AUDIO, CMD_INPUT_CD),
-            createButton("TUNER", "#1E88E5", ADDR_AUDIO, CMD_INPUT_TUNER)
-        ))
-        root.addView(createRow(
-            createButton("TAPE", "#1E88E5", ADDR_AUDIO, CMD_INPUT_TAPE),
-            createButton("AUX", "#1E88E5", ADDR_AUDIO, CMD_INPUT_AUX)
+            createButton("PHONO", ADDR_AUDIO, CMD_INPUT_PHONO),
+            createButton("CD", ADDR_AUDIO, CMD_INPUT_CD),
+            createButton("TUNER", ADDR_AUDIO, CMD_INPUT_TUNER)
         ))
         root.addView(createRow(
-            createButton("PHONO ALT1 (0x30)", "#4A148C", ADDR_AUDIO, CMD_INPUT_PHONO_ALT1),
-            createButton("PHONO ALT2 (0x31)", "#4A148C", ADDR_AUDIO, CMD_INPUT_PHONO_ALT2)
-        ))
-        root.addView(createSectionLabel("ГРОМКОСТЬ И ЗВУК"))
-        root.addView(createRow(
-            createButton("VOL −", "#2E7D32", ADDR_AUDIO, CMD_VOL_DOWN, true),
-            createButton("VOL +", "#2E7D32", ADDR_AUDIO, CMD_VOL_UP, true)
+            createButton("TAPE", ADDR_AUDIO, CMD_INPUT_TAPE),
+            createButton("AUX", ADDR_AUDIO, CMD_INPUT_AUX)
         ))
         root.addView(createRow(
-            createButton("EQ / SEA", "#455A64", ADDR_AUDIO, CMD_EQ_MODE),
-            createButton("BASS BOOST", "#455A64", ADDR_AUDIO, CMD_BASS_BOOST)
+            createButton("PHONO 2", ADDR_AUDIO, CMD_INPUT_PHONO_ALT1, bgColor = COLOR_KEY_DARK),
+            createButton("PHONO 3", ADDR_AUDIO, CMD_INPUT_PHONO_ALT2, bgColor = COLOR_KEY_DARK)
         ))
-        root.addView(createSectionLabel("УПРАВЛЕНИЕ CD / TAPE"))
+        root.addView(createSectionLabel("VOLUME / SOUND"))
         root.addView(createRow(
-            createButton("◀◀ PREV", "#263238", ADDR_AUDIO, CMD_PREV),
-            createButton("▶ PLAY", "#00897B", ADDR_AUDIO, CMD_PLAY),
-            createButton("NEXT ▶▶", "#263238", ADDR_AUDIO, CMD_NEXT)
+            createButton("VOL −", ADDR_AUDIO, CMD_VOL_DOWN, repeatable = true, height = 165),
+            createButton("VOL +", ADDR_AUDIO, CMD_VOL_UP, repeatable = true, height = 165)
         ))
         root.addView(createRow(
-            createButton("❚❚ PAUSE", "#37474F", ADDR_AUDIO, CMD_PAUSE),
-            createButton("■ STOP", "#B71C1C", ADDR_AUDIO, CMD_STOP),
-            createButton("⏏ OPEN", "#37474F", ADDR_AUDIO, CMD_EJECT)
+            createButton("SEA / EQ", ADDR_AUDIO, CMD_EQ_MODE),
+            createButton("BASS BOOST", ADDR_AUDIO, CMD_BASS_BOOST)
         ))
-        root.addView(createSectionLabel("ОТДЕЛЬНЫЙ CD-ПЛЕЕР JVC (0x17)"))
+        root.addView(createSectionLabel("CD / TAPE CONTROL"))
         root.addView(createRow(
-            createButton("CD ◀◀", "#3E2723", ADDR_CD, CMD_PREV),
-            createButton("CD ▶", "#4E342E", ADDR_CD, CMD_PLAY),
-            createButton("CD ■", "#4E342E", ADDR_CD, CMD_STOP),
-            createButton("CD ▶▶", "#3E2723", ADDR_CD, CMD_NEXT)
+            createButton("◀◀", ADDR_AUDIO, CMD_PREV),
+            createButton("▶", ADDR_AUDIO, CMD_PLAY),
+            createButton("▶▶", ADDR_AUDIO, CMD_NEXT)
+        ))
+        root.addView(createRow(
+            createButton("❚❚", ADDR_AUDIO, CMD_PAUSE),
+            createButton("■", ADDR_AUDIO, CMD_STOP),
+            createButton("⏏", ADDR_AUDIO, CMD_EJECT)
+        ))
+        root.addView(createSectionLabel("CD PLAYER (0x17)"))
+        root.addView(createRow(
+            createButton("◀◀", ADDR_CD, CMD_PREV, bgColor = COLOR_KEY_DARK),
+            createButton("▶", ADDR_CD, CMD_PLAY, bgColor = COLOR_KEY_DARK),
+            createButton("■", ADDR_CD, CMD_STOP, bgColor = COLOR_KEY_DARK),
+            createButton("▶▶", ADDR_CD, CMD_NEXT, bgColor = COLOR_KEY_DARK)
         ))
         scroll.addView(root)
         setContentView(scroll)
@@ -153,10 +153,11 @@ class MainActivity : Activity() {
 
     private fun createSectionLabel(label: String): TextView = TextView(this).apply {
         text = label
-        textSize = 11f
-        setTextColor(Color.parseColor("#90A4AE"))
+        textSize = 10f
+        letterSpacing = 0.12f
+        setTextColor(Color.parseColor(COLOR_LABEL))
         typeface = Typeface.DEFAULT_BOLD
-        setPadding(8, 22, 0, 8)
+        setPadding(4, 24, 0, 8)
     }
 
     private fun createRow(vararg buttons: Button): LinearLayout = LinearLayout(this).apply {
@@ -164,38 +165,56 @@ class MainActivity : Activity() {
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = 14 }
+        ).apply { bottomMargin = 10 }
         buttons.forEachIndexed { index, btn ->
-            val params = LinearLayout.LayoutParams(0, 145, 1f).apply {
-                if (index < buttons.size - 1) rightMargin = 12
+            val h = (btn.tag as? Int) ?: 140
+            val params = LinearLayout.LayoutParams(0, h, 1f).apply {
+                if (index < buttons.size - 1) rightMargin = 10
             }
             addView(btn, params)
         }
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun createButton(label: String, hexColor: String, address: Int, command: Int, repeatable: Boolean = false): Button {
+    private fun createButton(
+        label: String,
+        address: Int,
+        command: Int,
+        repeatable: Boolean = false,
+        bgColor: String = COLOR_KEY,
+        textColor: String = COLOR_TEXT,
+        height: Int = 140
+    ): Button {
+        val normalBg = GradientDrawable().apply {
+            setColor(Color.parseColor(bgColor))
+            cornerRadius = 14f
+            setStroke(2, Color.parseColor(COLOR_KEY_STROKE))
+        }
+        val pressedBg = GradientDrawable().apply {
+            setColor(Color.parseColor("#1B1C20"))
+            cornerRadius = 14f
+            setStroke(2, Color.parseColor("#555860"))
+        }
         return Button(this).apply {
+            tag = height
             text = label
             textSize = 13f
-            setTextColor(Color.WHITE)
+            letterSpacing = 0.06f
+            setTextColor(Color.parseColor(textColor))
             typeface = Typeface.DEFAULT_BOLD
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor(hexColor))
-                cornerRadius = 22f
-            }
+            background = normalBg
             isAllCaps = false
             setOnTouchListener { v, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
-                        v.alpha = 0.7f
+                        v.background = pressedBg
                         vibrateClick()
                         sendJvcFrame(address, command, false)
                         if (repeatable) startRepeating(address, command)
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        v.alpha = 1.0f
+                        v.background = normalBg
                         stopRepeating()
                         true
                     }
@@ -222,11 +241,8 @@ class MainActivity : Activity() {
     }
 
     private fun sendJvcFrame(address: Int, command: Int, isRepeat: Boolean) {
-        val manager = irManager
-        if (manager == null || !manager.hasIrEmitter()) {
-            statusText.text = "Нет ИК-передатчика!"
-            return
-        }
+        val manager = irManager ?: return
+        if (!manager.hasIrEmitter()) return
         val pattern = ArrayList<Int>(40)
         if (!isRepeat) {
             pattern.add(HDR_MARK)
@@ -244,25 +260,10 @@ class MainActivity : Activity() {
         pattern.add(FRAME_GAP)
         try {
             manager.transmit(CARRIER_FREQ, pattern.toIntArray())
-            statusText.text = String.format("Отправлено: Addr=0x%02X Cmd=0x%02X", address, command)
-        } catch (e: Exception) {
-            statusText.text = "Ошибка: ${e.message}"
+        } catch (_: Exception) {
         }
     }
 
     private fun vibrateClick() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator?.vibrate(VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE))
-            } else {
-                @Suppress("DEPRECATION")
-vibrator?.vibrate(25)
-}
-} catch (_: Exception) {
-}
-}
-override fun onDestroy() {
-stopRepeating()
-super.onDestroy()
-}
-}
