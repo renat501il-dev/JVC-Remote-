@@ -26,13 +26,11 @@ class MainActivity : Activity() {
     private var irManager: ConsumerIrManager? = null
     private var vibrator: Vibrator? = null
     private lateinit var statusText: TextView
-
     private val repeatHandler = Handler(Looper.getMainLooper())
     private var repeatRunnable: Runnable? = null
 
     companion object {
         private const val CARRIER_FREQ = 38000
-
         private const val HDR_MARK = 8400
         private const val HDR_SPACE = 4200
         private const val BIT_MARK = 526
@@ -71,11 +69,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         irManager = getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
         @Suppress("DEPRECATION")
         vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-
         buildUi()
     }
 
@@ -84,24 +80,20 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.parseColor("#121417"))
             isFillViewport = true
         }
-
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(32, 44, 32, 44)
         }
-
-        val title = TextView(this).apply {
+        root.addView(TextView(this).apply {
             text = "JVC AUDIO REMOTE"
             textSize = 22f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-        }
-        root.addView(title)
-
+        })
         val hasIr = irManager?.hasIrEmitter() == true
         statusText = TextView(this).apply {
-            text = if (hasIr) "ИК-порт готов (38 кГц)" else "ОШИБКА: ИК-порт не найден на устройстве"
+            text = if (hasIr) "ИК-порт готов (38 кГц)" else "ОШИБКА: ИК-порт не найден"
             textSize = 13f
             setTextColor(if (hasIr) Color.parseColor("#4CAF50") else Color.parseColor("#FF5252"))
             gravity = Gravity.CENTER
@@ -114,7 +106,6 @@ class MainActivity : Activity() {
             createButton("MUTE", "#E65100", ADDR_AUDIO, CMD_MUTE),
             createButton("DISPLAY", "#37474F", ADDR_AUDIO, CMD_DISPLAY)
         ))
-
         root.addView(createSectionLabel("ИСТОЧНИК (INPUT)"))
         root.addView(createRow(
             createButton("PHONO", "#6A1B9A", ADDR_AUDIO, CMD_INPUT_PHONO),
@@ -129,17 +120,15 @@ class MainActivity : Activity() {
             createButton("PHONO ALT1 (0x30)", "#4A148C", ADDR_AUDIO, CMD_INPUT_PHONO_ALT1),
             createButton("PHONO ALT2 (0x31)", "#4A148C", ADDR_AUDIO, CMD_INPUT_PHONO_ALT2)
         ))
-
         root.addView(createSectionLabel("ГРОМКОСТЬ И ЗВУК"))
         root.addView(createRow(
-            createButton("VOL −", "#2E7D32", ADDR_AUDIO, CMD_VOL_DOWN, repeatable = true),
-            createButton("VOL +", "#2E7D32", ADDR_AUDIO, CMD_VOL_UP, repeatable = true)
+            createButton("VOL −", "#2E7D32", ADDR_AUDIO, CMD_VOL_DOWN, true),
+            createButton("VOL +", "#2E7D32", ADDR_AUDIO, CMD_VOL_UP, true)
         ))
         root.addView(createRow(
             createButton("EQ / SEA", "#455A64", ADDR_AUDIO, CMD_EQ_MODE),
             createButton("BASS BOOST", "#455A64", ADDR_AUDIO, CMD_BASS_BOOST)
         ))
-
         root.addView(createSectionLabel("УПРАВЛЕНИЕ CD / TAPE"))
         root.addView(createRow(
             createButton("◀◀ PREV", "#263238", ADDR_AUDIO, CMD_PREV),
@@ -151,7 +140,6 @@ class MainActivity : Activity() {
             createButton("■ STOP", "#B71C1C", ADDR_AUDIO, CMD_STOP),
             createButton("⏏ OPEN", "#37474F", ADDR_AUDIO, CMD_EJECT)
         ))
-
         root.addView(createSectionLabel("ОТДЕЛЬНЫЙ CD-ПЛЕЕР JVC (0x17)"))
         root.addView(createRow(
             createButton("CD ◀◀", "#3E2723", ADDR_CD, CMD_PREV),
@@ -159,69 +147,51 @@ class MainActivity : Activity() {
             createButton("CD ■", "#4E342E", ADDR_CD, CMD_STOP),
             createButton("CD ▶▶", "#3E2723", ADDR_CD, CMD_NEXT)
         ))
-
         scroll.addView(root)
         setContentView(scroll)
     }
 
-    private fun createSectionLabel(label: String): TextView {
-        return TextView(this).apply {
-            text = label
-            textSize = 11f
-            setTextColor(Color.parseColor("#90A4AE"))
-            typeface = Typeface.DEFAULT_BOLD
-            setPadding(8, 22, 0, 8)
-        }
+    private fun createSectionLabel(label: String): TextView = TextView(this).apply {
+        text = label
+        textSize = 11f
+        setTextColor(Color.parseColor("#90A4AE"))
+        typeface = Typeface.DEFAULT_BOLD
+        setPadding(8, 22, 0, 8)
     }
 
-    private fun createRow(vararg buttons: Button): LinearLayout {
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = 14
+    private fun createRow(vararg buttons: Button): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = 14 }
+        buttons.forEachIndexed { index, btn ->
+            val params = LinearLayout.LayoutParams(0, 145, 1f).apply {
+                if (index < buttons.size - 1) rightMargin = 12
             }
-            buttons.forEachIndexed { index, btn ->
-                val params = LinearLayout.LayoutParams(0, 145, 1f).apply {
-                    if (index < buttons.size - 1) rightMargin = 12
-                }
-                addView(btn, params)
-            }
+            addView(btn, params)
         }
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun createButton(
-        label: String,
-        hexColor: String,
-        address: Int,
-        command: Int,
-        repeatable: Boolean = false
-    ): Button {
-        val bg = GradientDrawable().apply {
-            setColor(Color.parseColor(hexColor))
-            cornerRadius = 22f
-        }
-
+    private fun createButton(label: String, hexColor: String, address: Int, command: Int, repeatable: Boolean = false): Button {
         return Button(this).apply {
             text = label
             textSize = 13f
             setTextColor(Color.WHITE)
             typeface = Typeface.DEFAULT_BOLD
-            background = bg
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor(hexColor))
+                cornerRadius = 22f
+            }
             isAllCaps = false
-
             setOnTouchListener { v, event ->
                 when (event.action) {
                     MotionEvent.ACTION_DOWN -> {
                         v.alpha = 0.7f
                         vibrateClick()
-                        sendJvcFrame(address, command, isRepeat = false)
-                        if (repeatable) {
-                            startRepeating(address, command)
-                        }
+                        sendJvcFrame(address, command, false)
+                        if (repeatable) startRepeating(address, command)
                         true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -239,7 +209,7 @@ class MainActivity : Activity() {
         stopRepeating()
         repeatRunnable = object : Runnable {
             override fun run() {
-                sendJvcFrame(address, command, isRepeat = true)
+                sendJvcFrame(address, command, true)
                 repeatHandler.postDelayed(this, 60)
             }
         }
@@ -257,33 +227,35 @@ class MainActivity : Activity() {
             statusText.text = "Нет ИК-передатчика!"
             return
         }
-
         val pattern = ArrayList<Int>(40)
-
         if (!isRepeat) {
             pattern.add(HDR_MARK)
             pattern.add(HDR_SPACE)
         }
-
         for (i in 0 until 8) {
             pattern.add(BIT_MARK)
-            val bit = (address shr i) and 1
-            pattern.add(if (bit == 1) ONE_SPACE else ZERO_SPACE)
+            pattern.add(if (((address shr i) and 1) == 1) ONE_SPACE else ZERO_SPACE)
         }
-
         for (i in 0 until 8) {
             pattern.add(BIT_MARK)
-            val bit = (command shr i) and 1
-            pattern.add(if (bit == 1) ONE_SPACE else ZERO_SPACE)
+            pattern.add(if (((command shr i) and 1) == 1) ONE_SPACE else ZERO_SPACE)
         }
-
         pattern.add(STOP_BIT)
         pattern.add(FRAME_GAP)
-
         try {
             manager.transmit(CARRIER_FREQ, pattern.toIntArray())
             statusText.text = String.format("Отправлено: Addr=0x%02X Cmd=0x%02X", address, command)
-@Suppress("DEPRECATION")
+        } catch (e: Exception) {
+            statusText.text = "Ошибка: ${e.message}"
+        }
+    }
+
+    private fun vibrateClick() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                vibrator?.vibrate(VibrationEffect.createOneShot(25, VibrationEffect.DEFAULT_AMPLITUDE))
+            } else {
+                @Suppress("DEPRECATION")
 vibrator?.vibrate(25)
 }
 } catch (_: Exception) {
