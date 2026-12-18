@@ -45,81 +45,95 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor(C_BODY))
-            setPadding(16, 16, 16, 16)
+            setPadding(14, 16, 14, 14)
         }
 
-        // СЕКЦИЯ 1: Питание и дисплей (w = вес высоты ряда)
+        // ВЕРХНЯЯ СЕКЦИЯ: Питание и дисплей (на всю ширину)
         root.addView(row(
             btn("POWER", ADDR_A, 0x17, txt = "#C63A32", sz = 13f),
-            btn("MUTE", ADDR_A, 0x1C, sz = 13f),
-            btn("DISPLAY", ADDR_A, 0x28, sz = 13f),
-            gap = 24, w = 1.0f
+            btn("DISPLAY", ADDR_A, 0x28, sz = 12.5f),
+            btn("SEA / EQ", ADDR_A, 0x48, sz = 12f),
+            btn("BASS", ADDR_A, 0x4A, sz = 12f),
+            gap = 20, w = 0.95f
         ))
 
-        // СЕКЦИЯ 2: Селектор входов и тембр
-        root.addView(row(
-            btn("PHONO", ADDR_A, 0x32, sz = 11.5f),
-            btn("CD", ADDR_A, 0x36, txt = C_CD, sz = 11.5f),
-            btn("TUNER", ADDR_A, 0x35, txt = C_TUNER, sz = 11.5f),
-            btn("TAPE", ADDR_A, 0x34, sz = 11.5f),
-            btn("AUX", ADDR_A, 0x37, sz = 11.5f),
+        // ОСНОВНАЯ РАБОЧАЯ ЗОНА: Левая колонка (3.3 части) + Правая вертикальная колонка громкости (1 часть)
+        val middle = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 7.2f).apply { bottomMargin = 20 }
+        }
+
+        val leftCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 3.3f).apply { rightMargin = 14 }
+        }
+
+        // Входы
+        leftCol.addView(row(
+            btn("PHONO", ADDR_A, 0x32, sz = 11f),
+            btn("CD", ADDR_A, 0x36, txt = C_CD, sz = 11f),
+            btn("TUNER", ADDR_A, 0x35, txt = C_TUNER, sz = 11f),
             gap = 6, w = 1.0f
         ))
-        root.addView(row(
-            btn("PHONO 2", ADDR_A, 0x30, bg = C_DARK, sz = 11.5f),
-            btn("PHONO 3", ADDR_A, 0x31, bg = C_DARK, sz = 11.5f),
-            btn("SEA / EQ", ADDR_A, 0x48, sz = 11.5f),
-            btn("BASS", ADDR_A, 0x4A, sz = 11.5f),
-            gap = 24, w = 0.95f
+        leftCol.addView(row(
+            btn("TAPE", ADDR_A, 0x34, sz = 11f),
+            btn("AUX", ADDR_A, 0x37, sz = 11f),
+            btn("PH 2", ADDR_A, 0x30, bg = C_DARK, sz = 10.5f),
+            btn("PH 3", ADDR_A, 0x31, bg = C_DARK, sz = 10.5f),
+            gap = 20, w = 0.95f
         ))
 
-        // СЕКЦИЯ 3: Громкость (чуть крупнее остальных секций: w = 1.25f)
-        root.addView(row(
-            btn("VOL −", ADDR_A, 0x1F, true, sz = 15f),
-            btn("VOL +", ADDR_A, 0x1E, true, sz = 15f),
-            gap = 24, w = 1.25f
-        ))
-
-        // СЕКЦИЯ 4: Тюнер / Радио (зелёные подписи)
-        root.addView(row(
-            btn("PRESET −", ADDR_A, 0x11, txt = C_TUNER, sz = 12f),
-            btn("FM / AM", ADDR_A, 0x3B, bg = C_DARK, txt = C_TUNER, sz = 12f),
-            btn("PRESET +", ADDR_A, 0x10, txt = C_TUNER, sz = 12f),
+        // Тюнер / Радио (зелёные подписи)
+        leftCol.addView(row(
+            btn("PRESET −", ADDR_A, 0x11, txt = C_TUNER, sz = 11f),
+            btn("FM / AM", ADDR_A, 0x3B, bg = C_DARK, txt = C_TUNER, sz = 11f),
+            btn("PRESET +", ADDR_A, 0x10, txt = C_TUNER, sz = 11f),
             gap = 6, w = 1.0f
         ))
-        root.addView(row(
-            btn("TUNING −", ADDR_A, 0x13, true, txt = C_TUNER, sz = 12f),
-            btn("TUNING +", ADDR_A, 0x12, true, txt = C_TUNER, sz = 12f),
-            gap = 24, w = 1.0f
+        leftCol.addView(row(
+            btn("TUNING −", ADDR_A, 0x13, true, txt = C_TUNER, sz = 11f),
+            btn("TUNING +", ADDR_A, 0x12, true, txt = C_TUNER, sz = 11f),
+            gap = 20, w = 1.0f
         ))
 
-        // СЕКЦИЯ 5: Цифровая клавиатура 1-9 и 0
-        root.addView(row(btn("1", ADDR_A, 0x21, sz = 14f), btn("2", ADDR_A, 0x22, sz = 14f), btn("3", ADDR_A, 0x23, sz = 14f), gap = 6, w = 0.95f))
-        root.addView(row(btn("4", ADDR_A, 0x24, sz = 14f), btn("5", ADDR_A, 0x25, sz = 14f), btn("6", ADDR_A, 0x26, sz = 14f), gap = 6, w = 0.95f))
-        root.addView(row(btn("7", ADDR_A, 0x27, sz = 14f), btn("8", ADDR_A, 0x28, sz = 14f), btn("9", ADDR_A, 0x29, sz = 14f), gap = 6, w = 0.95f))
-        root.addView(row(
-            btn("◀◀", ADDR_A, 0x04, txt = C_CD, sz = 14f),
+        // Цифровая клавиатура 1-9 и 0
+        leftCol.addView(row(btn("1", ADDR_A, 0x21, sz = 14f), btn("2", ADDR_A, 0x22, sz = 14f), btn("3", ADDR_A, 0x23, sz = 14f), gap = 6, w = 0.95f))
+        leftCol.addView(row(btn("4", ADDR_A, 0x24, sz = 14f), btn("5", ADDR_A, 0x25, sz = 14f), btn("6", ADDR_A, 0x26, sz = 14f), gap = 6, w = 0.95f))
+        leftCol.addView(row(btn("7", ADDR_A, 0x27, sz = 14f), btn("8", ADDR_A, 0x28, sz = 14f), btn("9", ADDR_A, 0x29, sz = 14f), gap = 6, w = 0.95f))
+        leftCol.addView(row(
+            btn("◀◀", ADDR_A, 0x04, txt = C_CD, sz = 13f),
             btn("0", ADDR_A, 0x20, sz = 14f),
-            btn("▶▶", ADDR_A, 0x03, txt = C_CD, sz = 14f),
-            gap = 24, w = 0.95f
+            btn("▶▶", ADDR_A, 0x03, txt = C_CD, sz = 13f),
+            gap = 0, w = 0.95f
         ))
 
-        // СЕКЦИЯ 6: Транспорт CD / Tape (голубые подписи)
+        // Правая вертикальная колонка громкости (под большой палец)
+        val rightCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.05f)
+        }
+        rightCol.addView(vBtn("MUTE", ADDR_A, 0x1C, false, w = 1.1f, gap = 14, sz = 11.5f))
+        rightCol.addView(vBtn("VOL\n+", ADDR_A, 0x1E, true, w = 2.6f, gap = 10, sz = 15f))
+        rightCol.addView(vBtn("VOL\n−", ADDR_A, 0x1F, true, w = 2.6f, gap = 0, sz = 15f))
+
+        middle.addView(leftCol)
+        middle.addView(rightCol)
+        root.addView(middle)
+
+        // НИЖНЯЯ СЕКЦИЯ: Транспорт CD / Tape и отдельный CD-плеер (голубые подписи)
         root.addView(row(
             btn("▶", ADDR_A, 0x00, txt = C_CD, sz = 14f),
             btn("❚❚", ADDR_A, 0x01, txt = C_CD, sz = 14f),
             btn("■", ADDR_A, 0x02, txt = C_CD, sz = 14f),
             btn("⏏", ADDR_A, 0x09, txt = C_CD, sz = 14f),
-            gap = 20, w = 1.05f
+            gap = 12, w = 0.95f
         ))
-
-        // СЕКЦИЯ 7: Отдельный CD-плеер (0x17, голубые подписи)
         root.addView(row(
-            btn("CD ◀◀", ADDR_C, 0x04, bg = C_DARK, txt = C_CD, sz = 11.5f),
-            btn("CD ▶", ADDR_C, 0x00, bg = C_DARK, txt = C_CD, sz = 11.5f),
-            btn("CD ■", ADDR_C, 0x02, bg = C_DARK, txt = C_CD, sz = 11.5f),
-            btn("CD ▶▶", ADDR_C, 0x03, bg = C_DARK, txt = C_CD, sz = 11.5f),
-            gap = 0, w = 0.95f
+            btn("CD ◀◀", ADDR_C, 0x04, bg = C_DARK, txt = C_CD, sz = 11f),
+            btn("CD ▶", ADDR_C, 0x00, bg = C_DARK, txt = C_CD, sz = 11f),
+            btn("CD ■", ADDR_C, 0x02, bg = C_DARK, txt = C_CD, sz = 11f),
+            btn("CD ▶▶", ADDR_C, 0x03, bg = C_DARK, txt = C_CD, sz = 11f),
+            gap = 0, w = 0.85f
         ))
 
         setContentView(root)
@@ -132,6 +146,11 @@ class MainActivity : Activity() {
             addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { if (i < bs.size - 1) rightMargin = 6 })
         }
     }
+
+    private fun vBtn(t: String, addr: Int, cmd: Int, rep: Boolean, w: Float, gap: Int, sz: Float): Button =
+        btn(t, addr, cmd, rep, sz = sz).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, w).apply { bottomMargin = gap }
+        }
 
     @SuppressLint("ClickableViewAccessibility")
     private fun btn(t: String, addr: Int, cmd: Int, rep: Boolean = false, bg: String = C_KEY, txt: String = C_TXT, sz: Float = 13f): Button {
